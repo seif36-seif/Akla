@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أكلة | Akla — دليفري بني سويف</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { cairo: ['Cairo', 'sans-serif'] },
+          colors: {
+            brand: {
+              red: '#E50914',
+              darkRed: '#B20710',
+              black: '#0A0A0A',
+              card: '#141414',
+              border: '#262626'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Cairo', sans-serif; background-color: #0A0A0A; color: #FFFFFF; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Fallback CSS لما Tailwind يتأخر أو يقع على الموبايل */
+    html, body { background: #0a0a0a !important; color: #fff !important; margin: 0; padding: 0; overflow-x: hidden; }
+    header { position: sticky; top: 0; z-index: 40; background: rgba(10,10,10,.95); border-bottom: 1px solid #262626; }
+    #restaurantsBar, #categoryTabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 0; }
+    #menuContainer > section { background: #141414; border: 1px solid #262626; border-radius: 20px; overflow: hidden; margin-bottom: 20px; }
+    #menuContainer .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .add-btn, #openCartBtn, #checkoutBtn { background: #e50914 !important; color: #fff !important; border: 0; border-radius: 12px; padding: 10px 14px; font-weight: 800; cursor: pointer; }
+    #cartDrawer { background: #141414 !important; color: #fff !important; }
+    #cartDrawer.is-open { transform: translateX(0) !important; }
+    img { max-width: 100%; height: auto; display: block; }
+  </style>
+</head>
+<body class="bg-brand-black text-white min-h-screen flex flex-col selection:bg-brand-red selection:text-white">
+
+  <header class="sticky top-0 z-40 bg-brand-black/95 backdrop-blur-md border-b border-brand-border">
+    <div class="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="window.scrollTo({top:0, behavior:'smooth'})">
+        <div class="w-11 h-11 rounded-xl bg-brand-red flex items-center justify-center font-black text-xl shadow-lg shadow-brand-red/30">أ</div>
+        <div>
+          <h1 class="text-2xl font-black leading-none text-white">أكلة</h1>
+          <span class="text-[11px] text-brand-red font-bold tracking-widest uppercase">AKLA • BENI SUEF</span>
+        </div>
+      </div>
+
+      <button id="openCartBtn" type="button" class="flex items-center gap-2.5 bg-brand-red hover:bg-brand-darkRed transition px-5 py-2.5 rounded-full font-bold text-sm shadow-lg shadow-brand-red/20">
+        <span>السلة</span>
+        <span id="cartCount" class="bg-white text-brand-red text-xs font-black w-6 h-6 rounded-full flex items-center justify-center">0</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="relative overflow-hidden border-b border-brand-border">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(229,9,20,0.22),_transparent_55%)]"></div>
+    <div class="max-w-7xl mx-auto px-4 py-10 md:py-14 relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+      <div class="max-w-xl space-y-4 text-center md:text-right">
+        <span class="inline-block bg-brand-red/15 text-brand-red border border-brand-red/30 px-4 py-1 rounded-full text-xs font-bold">
+          بني سويف • طلبات واتساب مباشرة (01210261651)
+        </span>
+        <h2 class="text-4xl md:text-5xl font-black leading-tight">
+          أكلتك المفضلة<br />
+          <span class="text-brand-red">واصلة سخنة</span> لحد بابك
+        </h2>
+        <p class="text-gray-400 text-sm md:text-base">
+          اختار المطعم، فلتر بين الحادق والحلو والمشروبات، وأكد طلبك في ثواني.
+        </p>
+
+        <div class="relative max-w-md mx-auto md:mx-0">
+          <input id="searchInput" type="text" placeholder="ابحث عن مطعم أو صنف (برجر، فطير، بيتزا، مشويات)..."
+            class="w-full bg-brand-card border border-brand-border focus:border-brand-red rounded-2xl py-3.5 px-4 text-sm text-white placeholder-gray-500 focus:outline-none transition" />
+        </div>
+      </div>
+
+      <div class="w-full max-w-md relative">
+        <div class="absolute -inset-2 bg-brand-red/20 rounded-3xl blur-2xl"></div>
+        <img id="heroImg" src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=80"
+             alt="أكلة بني سويف"
+             class="relative rounded-3xl border border-brand-border shadow-2xl w-full h-44 sm:h-64 object-cover" />
+      </div>
+    </div>
+  </section>
+
+  <main class="max-w-7xl mx-auto px-4 py-8 w-full flex-1 space-y-6">
+    <div id="restaurantsBar" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-brand-border pb-3">
+      <div id="categoryTabs" class="flex items-center gap-2">
+        <button type="button" data-cat="all" class="cat-btn px-4 py-1.5 rounded-xl text-sm font-bold bg-brand-red text-white">الكل</button>
+        <button type="button" data-cat="savoury" class="cat-btn px-4 py-1.5 rounded-xl text-sm font-bold bg-brand-card border border-brand-border text-gray-300 hover:border-brand-red">حادق</button>
+        <button type="button" data-cat="sweet" class="cat-btn px-4 py-1.5 rounded-xl text-sm font-bold bg-brand-card border border-brand-border text-gray-300 hover:border-brand-red">حلو</button>
+        <button type="button" data-cat="drinks" class="cat-btn px-4 py-1.5 rounded-xl text-sm font-bold bg-brand-card border border-brand-border text-gray-300 hover:border-brand-red">مشروبات</button>
+      </div>
+      <span id="resultsCount" class="text-xs text-gray-400"></span>
+    </div>
+
+    <div id="menuContainer" class="space-y-8"></div>
+  </main>
+
+  <div id="cartOverlay" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm"></div>
+  <aside id="cartDrawer" class="fixed top-0 left-0 z-50 h-full w-full max-w-md bg-brand-card border-r border-brand-border transform -translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
+    <div class="p-5 border-b border-brand-border flex items-center justify-between">
+      <h3 class="text-xl font-black">سلة المشتريات</h3>
+      <button id="closeCartBtn" type="button" class="w-9 h-9 rounded-full bg-brand-black hover:bg-brand-red transition flex items-center justify-center">✕</button>
+    </div>
+
+    <div id="cartItems" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+    <div class="p-5 border-t border-brand-border space-y-3 bg-brand-black">
+      <div class="space-y-2 text-sm">
+        <input id="customerName" type="text" placeholder="اسم العميل" class="w-full bg-brand-card border border-brand-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-red" />
+        <input id="customerPhone" type="tel" placeholder="رقم موبايل العميل" class="w-full bg-brand-card border border-brand-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-red" />
+        <input id="customerAddress" type="text" placeholder="العنوان في بني سويف (الشارع / العلامة المميزة)" class="w-full bg-brand-card border border-brand-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-red" />
+      </div>
+
+      <div class="flex justify-between text-lg font-black pt-2 border-t border-brand-border">
+        <span>الإجمالي</span>
+        <span id="totalText" class="text-brand-red">0 ج.م</span>
+      </div>
+
+      <button id="checkoutBtn" type="button" class="w-full bg-brand-red hover:bg-brand-darkRed transition py-3.5 rounded-2xl font-black text-base shadow-lg shadow-brand-red/25">
+        تأكيد الطلب وإرسال لواتساب (01210261651)
+      </button>
+    </div>
+  </aside>
+
+  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden bg-brand-red text-white px-5 py-3 rounded-2xl shadow-2xl font-bold text-sm"></div>
+
+  <script>
+    const WHATSAPP_NUMBER = '201210261651';
+
+    const FALLBACK_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><rect width="240" height="240" rx="28" fill="#141414"/><circle cx="120" cy="120" r="56" fill="#262626"/><text x="120" y="136" text-anchor="middle" font-size="44" fill="#E50914">أ</text></svg>'
+    );
+
+    const REST_IMAGES = {
+      'ninja-fire': 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=900&q=80',
+      'pablo':      'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?auto=format&fit=crop&w=900&q=80',
+      'balaban':    'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=900&q=80',
+      'branches':   'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=900&q=80',
+      'bolivar':    'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=900&q=80',
+      'despasito':  'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=80'
+    };
+
+    const ITEM_IMAGES = {
+      burger:     'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=400&q=80',
+      smash:      'https://images.unsplash.com/photo-1553979459-d2229ba7433b?auto=format&fit=crop&w=400&q=80',
+      fries:      'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=400&q=80',
+      pizza:      'https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=400&q=80',
+      pie:        'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=400&q=80',
+      wrap:       'https://images.unsplash.com/photo-1561651823-34feb02250e4?auto=format&fit=crop&w=400&q=80',
+      grill:      'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?auto=format&fit=crop&w=400&q=80',
+      broast:     'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=400&q=80',
+      zinger:     'https://images.unsplash.com/photo-1606755962773-d324e0a13086?auto=format&fit=crop&w=400&q=80',
+      sweet:      'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=400&q=80',
+      cheesecake: 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=400&q=80',
+      drink:      'https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=400&q=80'
+    };
+
+    function getItemImage(name = '', cat = 'savoury', restId = '') {
+      const n = String(name).toLowerCase();
+      if (n.includes('بيج تيستي') || n.includes('سماش')) return ITEM_IMAGES.smash;
+      if (n.includes('برجر')) return ITEM_IMAGES.burger;
+      if (n.includes('فرايز') || n.includes('بطاطس')) return ITEM_IMAGES.fries;
+      if (n.includes('بيتزا')) return ITEM_IMAGES.pizza;
+      if (n.includes('فطير')) return ITEM_IMAGES.pie;
+      if (n.includes('كريب') || n.includes('راب') || n.includes('شاورما') || n.includes('سندوتش')) return ITEM_IMAGES.wrap;
+      if (n.includes('بروست') || n.includes('استربس') || n.includes('كرسبي')) return ITEM_IMAGES.broast;
+      if (n.includes('زنجر')) return ITEM_IMAGES.zinger;
+      if (n.includes('تشيز كيك')) return ITEM_IMAGES.cheesecake;
+      if (cat === 'sweet') return ITEM_IMAGES.sweet;
+      if (cat === 'drinks') return ITEM_IMAGES.drink;
+      if (n.includes('كباب') || n.includes('مشوي') || n.includes('ميكس') || n.includes('صنية') || n.includes('مندي')) return ITEM_IMAGES.grill;
+      return REST_IMAGES[restId] || ITEM_IMAGES.grill;
+    }
+
+    const RESTAURANTS = [
+      {
+        id: 'ninja-fire',
+        name: 'نينجا فاير (Ninja Fire)',
+        area: 'كورنيش النيل - بجوار شركة الغاز الطبيعي',
+        categories: {
+          savoury: [
+            { name: 'نينجا كفتة فحم (بلدي / فرنساوي)', price: 60 },
+            { name: 'برجر الباربيكيو والبصل المكرمل 200 جم', price: 150 },
+            { name: 'بوكس 4 سندوتشات', price: 220 },
+            { name: 'سناك بوكس بروست', price: 145 },
+            { name: 'كريب مكس لحوم', price: 95 },
+            { name: 'صنية مشويات', price: 650 }
+          ],
+          sweet: [],
+          drinks: [{ name: 'مياه غازية كانز', price: 25 }]
+        }
+      },
+      {
+        id: 'pablo',
+        name: 'بابلو (Pablo)',
+        area: 'كورنيش النيل / شرق النيل / الوسطى',
+        categories: {
+          savoury: [
+            { name: 'كيلو كباب / طرب / ريش', price: 1150 },
+            { name: 'ساندوتش بابلو', price: 160 },
+            { name: 'بيتزا بابلو', price: 195 }
+          ],
+          sweet: [
+            { name: 'وافل بابلو / نوتيلا', price: 100 },
+            { name: 'مولتن كيك بستاشيو', price: 100 }
+          ],
+          drinks: [
+            { name: 'ميلك شيك', price: 60 },
+            { name: 'موهيتو', price: 65 }
+          ]
+        }
+      },
+      {
+        id: 'balaban',
+        name: 'بلبن (El Balaban)',
+        area: 'بني سويف',
+        categories: {
+          savoury: [],
+          sweet: [
+            { name: 'أرز بلبن لوكس', price: 105 },
+            { name: 'الكشخة', price: 135 },
+            { name: 'دبي تشيز بومب', price: 180 },
+            { name: 'قشطوطة سوبر لوكس', price: 125 }
+          ],
+          drinks: []
+        }
+      },
+      {
+        id: 'branches',
+        name: 'برانشيز (Branches)',
+        area: 'بني سويف',
+        categories: {
+          savoury: [
+            { name: 'ميكس جريل برانشيز', price: 550 },
+            { name: 'مدفون لحم ضاني مندي', price: 450 },
+            { name: 'فاميلي بوكس بروست', price: 500 },
+            { name: 'برجر برانشيز كومبو', price: 179 }
+          ],
+          sweet: [
+            { name: 'مولتن كيك', price: 115 },
+            { name: 'تشيز كيك توبينج', price: 150 }
+          ],
+          drinks: [
+            { name: 'فريش أفوكادو', price: 100 },
+            { name: 'ميلك شيك لوتس', price: 135 }
+          ]
+        }
+      },
+      {
+        id: 'bolivar',
+        name: 'بوليفار (Bolivar)',
+        area: 'بني سويف',
+        categories: {
+          savoury: [
+            { name: 'فطار تركي', price: 219 },
+            { name: 'نفر لحم مندي', price: 440 },
+            { name: 'فطير حادق معلم بوليفار', price: 207 },
+            { name: 'بيتزا سلمون جمبري', price: 342 },
+            { name: 'دبل بيج تيستي بالجبنة', price: 259 }
+          ],
+          sweet: [
+            { name: 'فطير حلو فور سيزون', price: 227 },
+            { name: 'وافل دبي', price: 153 }
+          ],
+          drinks: [
+            { name: 'كوكتيل من اختيارك', price: 149 },
+            { name: 'آيس كوكتيل فستق بيور', price: 149 }
+          ]
+        }
+      },
+      {
+        id: 'despasito',
+        name: 'ديسباسيتو (Despasito)',
+        area: 'بني سويف',
+        categories: {
+          savoury: [
+            { name: 'ميكس ورقة لحمة', price: 530 },
+            { name: 'صينية عز', price: 1050 },
+            { name: 'فاميلي بوكس بروست', price: 560 },
+            { name: 'بيتزا جمبري', price: 775 },
+            { name: 'فطير حادق جمبري', price: 765 }
+          ],
+          sweet: [
+            { name: 'فطير حلو فور سيزون', price: 195 },
+            { name: 'وافل ديسباسيتو', price: 135 }
+          ],
+          drinks: [
+            { name: 'عصير أفوكادو فريش', price: 125 },
+            { name: 'سموزي كيوي', price: 115 }
+          ]
+        }
+      }
+    ];
+
+    const CAT_LABELS = { savoury: 'أطباق وحادق', sweet: 'حلويات', drinks: 'مشروبات' };
+    let activeRestaurantId = 'all';
+    let activeCategory = 'all';
+    let searchQuery = '';
+    let cart = [];
+    try {
+      cart = JSON.parse(localStorage.getItem('akla_cart_v2') || '[]');
+    } catch (e) {
+      cart = [];
+    }
+
+    const escapeAttr = s => String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+
+    const showToast = msg => {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => t.classList.add('hidden'), 2200);
+    };
+
+    const saveCart = () => {
+      try {
+        localStorage.setItem('akla_cart_v2', JSON.stringify(cart));
+      } catch (e) {}
+      updateCartUI();
+    };
+
+    function addToCart(restaurant, name, price) {
+      const idx = cart.findIndex(x => x.restaurant === restaurant && x.name === name);
+      if (idx > -1) cart[idx].qty += 1;
+      else cart.push({ restaurant, name, price: Number(price), qty: 1 });
+      saveCart();
+      showToast(`تمت إضافة "${name}" للسلة`);
+    }
+
+    window.changeQty = (i, delta) => {
+      if (!cart[i]) return;
+      cart[i].qty += delta;
+      if (cart[i].qty <= 0) cart.splice(i, 1);
+      saveCart();
+    };
+
+    function updateCartUI() {
+      const count = cart.reduce((s, x) => s + x.qty, 0);
+      const total = cart.reduce((s, x) => s + x.price * x.qty, 0);
+      document.getElementById('cartCount').textContent = count;
+      document.getElementById('totalText').textContent = `${total} ج.م`;
+
+      const box = document.getElementById('cartItems');
+      if (!cart.length) {
+        box.innerHTML = '<div class="text-center text-gray-500 py-14 text-sm">السلة فاضية حاليًا. اختار أصناف من المنيو.</div>';
+        return;
+      }
+
+      box.innerHTML = cart.map((x, i) => `
+        <div class="p-3.5 rounded-2xl bg-brand-black border border-brand-border flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-[11px] text-brand-red font-bold truncate">${x.restaurant}</p>
+            <p class="text-sm font-bold text-white truncate">${x.name}</p>
+            <p class="text-xs text-gray-400 mt-0.5">${x.price} ج.م × ${x.qty} = <span class="text-white font-bold">${x.price * x.qty} ج.م</span></p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="changeQty(${i}, -1)" class="w-7 h-7 rounded-lg bg-brand-card border border-brand-border hover:bg-brand-red font-bold">-</button>
+            <span class="w-6 text-center text-sm font-bold">${x.qty}</span>
+            <button type="button" onclick="changeQty(${i}, 1)" class="w-7 h-7 rounded-lg bg-brand-red hover:bg-brand-darkRed font-bold">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderRestaurantsBar() {
+      const pills = [{ id: 'all', name: 'كل المطاعم' }, ...RESTAURANTS.map(r => ({ id: r.id, name: r.name }))];
+      const bar = document.getElementById('restaurantsBar');
+      bar.innerHTML = pills.map(p => {
+        const active = p.id === activeRestaurantId;
+        return `
+          <button type="button" data-rid="${escapeAttr(p.id)}"
+            class="rest-btn shrink-0 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold border transition ${
+              active
+                ? 'bg-brand-red border-brand-red text-white shadow-lg shadow-brand-red/20'
+                : 'bg-brand-card border-brand-border text-gray-300 hover:border-brand-red'
+            }">${p.name}</button>
+        `;
+      }).join('');
+
+      bar.querySelectorAll('.rest-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeRestaurantId = btn.dataset.rid;
+          renderRestaurantsBar();
+          renderMenu();
+        });
+      });
+    }
+
+    function renderMenu() {
+      const q = searchQuery.trim().toLowerCase();
+      let totalItems = 0;
+
+      const list = activeRestaurantId === 'all'
+        ? RESTAURANTS
+        : RESTAURANTS.filter(r => r.id === activeRestaurantId);
+
+      const blocks = list.map(rest => {
+        const cats = (activeCategory === 'all' ? ['savoury', 'sweet', 'drinks'] : [activeCategory])
+          .map(cat => {
+            const items = (rest.categories[cat] || []).filter(item =>
+              !q || item.name.toLowerCase().includes(q) || rest.name.toLowerCase().includes(q)
+            );
+            if (!items.length) return '';
+            totalItems += items.length;
+
+            return `
+              <div>
+                <h4 class="text-sm font-extrabold text-brand-red mb-3 flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-brand-red"></span>
+                  ${CAT_LABELS[cat]}
+                </h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                  ${items.map(item => {
+                    const imgSrc = getItemImage(item.name, cat, rest.id);
+                    return `
+                      <div class="group p-3.5 rounded-2xl bg-brand-card border border-brand-border hover:border-brand-red transition flex items-center gap-3">
+                        <img
+                          src="${imgSrc}"
+                          alt="${escapeAttr(item.name)}"
+                          onerror="this.onerror=null;this.src=FALLBACK_SVG"
+                          class="w-16 h-16 shrink-0 rounded-xl object-cover border border-brand-border bg-brand-black"
+                        />
+                        <div class="min-w-0 flex-1">
+                          <p class="font-bold text-sm text-white leading-snug">${item.name}</p>
+                          <p class="text-xs text-brand-red font-black mt-1">${item.price} ج.م</p>
+                        </div>
+                        <button
+                          type="button"
+                          data-rest="${escapeAttr(rest.name)}"
+                          data-name="${escapeAttr(item.name)}"
+                          data-price="${Number(item.price)}"
+                          class="add-btn shrink-0 px-3 py-2 rounded-xl bg-brand-red hover:bg-brand-darkRed text-white text-xs font-black transition">
+                          + أضف
+                        </button>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `;
+          })
+          .filter(Boolean)
+          .join('');
+
+        if (!cats) return '';
+        const cover = REST_IMAGES[rest.id] || FALLBACK_SVG;
+
+        return `
+          <section class="rounded-3xl bg-brand-card/60 border border-brand-border overflow-hidden">
+            <div class="relative h-36 sm:h-44 w-full overflow-hidden border-b border-brand-border">
+              <img
+                src="${cover}"
+                alt="${escapeAttr(rest.name)}"
+                onerror="this.onerror=null;this.src=FALLBACK_SVG"
+                class="w-full h-full object-cover"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-brand-black via-black/45 to-transparent"></div>
+              <div class="absolute bottom-3 right-4 left-4 flex items-end justify-between gap-2">
+                <div>
+                  <h3 class="text-xl sm:text-2xl font-black text-white">${rest.name}</h3>
+                  <p class="text-xs text-gray-300">${rest.area}</p>
+                </div>
+                <span class="text-xs px-2.5 py-1 rounded-lg bg-black/75 border border-brand-border text-gray-200">بني سويف</span>
+              </div>
+            </div>
+            <div class="p-5 space-y-5">${cats}</div>
+          </section>
+        `;
+      }).filter(Boolean);
+
+      document.getElementById('resultsCount').textContent = `${totalItems} صنف متاح`;
+      document.getElementById('menuContainer').innerHTML = blocks.length
+        ? blocks.join('')
+        : '<div class="p-12 rounded-3xl bg-brand-card border border-brand-border text-center text-gray-400 text-sm">مفيش أصناف مطابقة للبحث أو الفلتر الحالي.</div>';
+    }
+
+    document.getElementById('menuContainer').addEventListener('click', e => {
+      const btn = e.target.closest('.add-btn');
+      if (!btn) return;
+      addToCart(btn.dataset.rest, btn.dataset.name, btn.dataset.price);
+    });
+
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.cat;
+        document.querySelectorAll('.cat-btn').forEach(b => {
+          b.className = 'cat-btn px-4 py-1.5 rounded-xl text-sm font-bold bg-brand-card border border-brand-border text-gray-300 hover:border-brand-red';
+        });
+        btn.className = 'cat-btn px-4 py-1.5 rounded-xl text-sm font-bold bg-brand-red text-white';
+        renderMenu();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', e => {
+      searchQuery = e.target.value;
+      renderMenu();
+    });
+
+    const overlay = document.getElementById('cartOverlay');
+    const drawer = document.getElementById('cartDrawer');
+    const toggleCart = open => {
+      overlay.classList.toggle('hidden', !open);
+      drawer.classList.toggle('is-open', open);
+      drawer.classList.toggle('-translate-x-full', !open);
+    };
+    document.getElementById('openCartBtn').addEventListener('click', () => toggleCart(true));
+    document.getElementById('closeCartBtn').addEventListener('click', () => toggleCart(false));
+    overlay.addEventListener('click', () => toggleCart(false));
+
+    document.getElementById('checkoutBtn').addEventListener('click', () => {
+      if (!cart.length) return showToast('السلة فاضية الأول');
+      const name = document.getElementById('customerName').value.trim() || 'غير محدد';
+      const phone = document.getElementById('customerPhone').value.trim() || 'غير محدد';
+      const addr = document.getElementById('customerAddress').value.trim() || 'بني سويف';
+      const total = cart.reduce((s, x) => s + x.price * x.qty, 0);
+
+      const lines = [
+        '*طلب جديد من أكلة (Akla) - بني سويف*',
+        `الاسم: ${name}`,
+        `الموبايل: ${phone}`,
+        `العنوان: ${addr}`,
+        '-------------------',
+        ...cart.map(x => `• [${x.restaurant}] ${x.name} × ${x.qty} = ${x.price * x.qty} ج.م`),
+        '-------------------',
+        `*الإجمالي: ${total} ج.م*`
+      ];
+
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    });
+
+    document.getElementById('heroImg').addEventListener('error', function () {
+      this.src = FALLBACK_SVG;
+    });
+
+    renderRestaurantsBar();
+    renderMenu();
+    updateCartUI();
+  </script>
+
+  <footer class="border-t border-brand-border bg-brand-card py-6 text-center text-gray-500 text-sm mt-12">
+    © 2026 تطبيق <span class="text-white font-bold">أكلة (Akla)</span> — بني سويف • واتساب: <span class="text-gray-200 font-bold">01210261651</span>
+  </footer>
+</body>
+</html>
